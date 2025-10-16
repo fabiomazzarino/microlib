@@ -5,11 +5,13 @@ env/
 .venv/
 .env/
 .idea/
+bin
 
 # python binary files
 *.pyc
 __pycache__/
 *.$py.class
+lib
 
 # distro & package
 dist/
@@ -26,6 +28,7 @@ db/
 
 # IDEs
 .vscode/
+*.swp
 
 # Jupyter/IPython Notebook
 .ipynb_checkpoints
