@@ -1,0 +1,34 @@
+# python venv
+venv/
+env/
+*.venv/
+.venv/
+.env/
+.idea/
+
+# python binary files
+*.pyc
+__pycache__/
+*.$py.class
+
+# distro & package
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# logs & data
+log/
+*.log
+db/
+*.sqlite3 
+.tox/
+
+# IDEs
+.vscode/
+
+# Jupyter/IPython Notebook
+.ipynb_checkpoints
+
+# macOS 
+.DS_Store
