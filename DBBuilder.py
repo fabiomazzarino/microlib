@@ -4,6 +4,7 @@ from configparser import ConfigParser
 from datetime import datetime
 
 from DBAccess import DBAccess
+from DBCategory import DBCategory
 from DBStaff import DBStaff
 
 class DBBuilder (DBAccess) : 
@@ -47,7 +48,8 @@ class DBBuilder (DBAccess) :
         qry = """
             CREATE TABLE IF NOT EXISTS category (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                code TEXT NOT NULL UNIQUE
+                code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL UNIQUE
             );
         """
         self.execute(qry)
@@ -92,12 +94,29 @@ class DBBuilder (DBAccess) :
         self.execute(qry)
         
     def createFirstStaff(self) : 
-        phone = self.config['DATABASE']['DEFAULTSTAFFPHONE']
-        name = self.config['DATABASE']['DEFAULTSTAFFNAME']
+        phone = self.config['DEFAULTDATA']['DEFAULTSTAFFPHONE']
+        name = self.config['DEFAULTDATA']['DEFAULTSTAFFNAME']
 
         dbstaff = DBStaff(self.config)
         dbstaff.create(phone, name)
+        dbstaff.commit()
 
+        staffs = dbstaff.list()
+        for (id, name, phone, joined) in staffs : 
+            print(f'DEFAULT STAFF: {id} | {name} | {phone} | {joined}')
+
+
+    def createFirstCategory(self) : 
+        code = self.config['DEFAULTDATA']['DEFAULTCATEGORYCODE']
+        name = self.config['DEFAULTDATA']['DEFAULTCATEGORYNAME']
+        
+        dbcategory = DBCategory(self.config)
+        dbcategory.create(code, name)
+        dbcategory.commit()
+
+        categories = dbcategory.list()
+        for (id, code, name) in categories : 
+            print(f'DEFAULT CATEGORY: {id} | {code} | {name}')
 
 
 if __name__ == '__main__' : 
@@ -108,5 +127,8 @@ if __name__ == '__main__' :
     builder.connect()
     builder.createTables()
     builder.createFirstStaff()
+    builder.createFirstCategory()
     builder.disconnect()
+
+   
 

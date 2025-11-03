@@ -7,6 +7,7 @@ from configparser import ConfigParser
 from curses import window
 
 from DBStaff import DBStaff
+from ScreenCategory import ScreenCategory
 from ScreenStaff import ScreenStaff
 
 class AppStaff : 
@@ -38,7 +39,6 @@ class AppStaff :
 
         self.idxmenu = 0
 
-        self.dbstaff = DBStaff(self.config)
 
     def setup(self) : 
         self.window.clear()
@@ -89,15 +89,23 @@ class AppStaff :
 
                 if menu == self.MENUENTRY_STAFF : 
                     self.createStaffScreen()
+                
+                elif menu == self.MENUENTRY_CATEGORY : 
+                    self.createCategoryScreen()
 
-                if menu == self.MENUENTRY_EXIT : 
+                elif menu == self.MENUENTRY_EXIT : 
                     break
 
     def createStaffScreen(self) : 
         (height, width) = self.window.getmaxyx()
-        win = curses.newwin(height - 1, width, self.MENU_YPOS + 1, 0)
-        screen = ScreenStaff(self.config, win)
-        screen.setup()
+        screen = ScreenStaff(self.config, self.window)
+        screen.setup(height - (self.MENU_YPOS + 1), width, self.MENU_YPOS + 1, 0)
+        screen.run()
+
+    def createCategoryScreen(self) : 
+        (height, width) = self.window.getmaxyx()
+        screen = ScreenCategory(self.config, self.window)
+        screen.setup(height - (self.MENU_YPOS + 1), width, self.MENU_YPOS + 1, 0)
         screen.run()
 
 

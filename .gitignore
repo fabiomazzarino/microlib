@@ -25,6 +25,7 @@ log/
 db/
 *.sqlite3 
 .tox/
+fakedata
 
 # IDEs
 .vscode/
@@ -35,3 +36,4 @@ db/
 
 # macOS 
 .DS_Store
+
