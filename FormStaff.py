@@ -9,8 +9,8 @@ from curses import window
 
 class FormStaff : 
     FIELDS = [
-        ('Telefone', 16), 
-        ('Nome', 40)
+        ('Telefone:', 16), 
+        ('Nome:', 40)
     ]
 
     FORM_EDITTITLE = 'Editar Editor'
@@ -42,7 +42,7 @@ class FormStaff :
         self.maxfield = max(self.FIELDS, key=lambda field: field[1])[1]
 
         self.formheight = 3 + len(self.FIELDS) * 2 + 2
-        self.formwidth = 2 + self.maxlabel + 3 + self.maxfield + 2
+        self.formwidth = 2 + self.maxlabel + 2 + self.maxfield + 2
         self.formtop = (parentheight - self.formheight) // 2
         self.formleft = (parentwidth - self.formwidth) // 2
 
@@ -71,14 +71,14 @@ class FormStaff :
         )
         self.formwin.addstr(1, 1, f'{self.title:^{self.formwidth - 2}}', self.formcolorpair | curses.A_BOLD )
 
-        self.formwin.addstr(3, 2, f"{'Telefone: ':>{self.maxlabel}}", self.formcolorpair)
-        self.formwin.addstr(5, 2, f"{'Nome: ':>{self.maxlabel}}", self.formcolorpair)
+        self.formwin.addstr(3, 2, f"{'Telefone:':>{self.maxlabel}}", self.formcolorpair)
+        self.formwin.addstr(5, 2, f"{'Nome:':>{self.maxlabel}}", self.formcolorpair)
         
-        self.phonewin = curses.newwin(1, 16, self.formtop + 3, self.formleft + 2 + self.maxlabel + 3)
+        self.phonewin = curses.newwin(1, 16 + 1, self.formtop + 3, self.formleft + 1 + self.maxlabel + 2)
         self.phonewin.bkgd(' ', self.formtextcolorpair)
         self.phonetxt = curses.textpad.Textbox(self.phonewin)
 
-        self.namewin = curses.newwin(1, 40, self.formtop + 5, self.formleft + 2 + self.maxlabel + 3)
+        self.namewin = curses.newwin(1, 40 + 1, self.formtop + 5, self.formleft + 1 + self.maxlabel + 2)
         self.namewin.bkgd(' ', self.formtextcolorpair)
         self.nametxt = curses.textpad.Textbox(self.namewin)
 

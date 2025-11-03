@@ -8,6 +8,7 @@ from curses import window
 
 from DBStaff import DBStaff
 from ScreenCategory import ScreenCategory
+from ScreenReader import ScreenReader
 from ScreenStaff import ScreenStaff
 
 class AppStaff : 
@@ -89,6 +90,9 @@ class AppStaff :
 
                 if menu == self.MENUENTRY_STAFF : 
                     self.createStaffScreen()
+
+                elif menu == self.MENUENTRY_READER : 
+                    self.createReaderScreen()
                 
                 elif menu == self.MENUENTRY_CATEGORY : 
                     self.createCategoryScreen()
@@ -102,11 +106,19 @@ class AppStaff :
         screen.setup(height - (self.MENU_YPOS + 1), width, self.MENU_YPOS + 1, 0)
         screen.run()
 
+    def createReaderScreen(self) : 
+        (height, width) = self.window.getmaxyx()
+        screen = ScreenReader(self.config, self.window)
+        screen.setup(height - (self.MENU_YPOS + 1), width, self.MENU_YPOS + 1, 0)
+        screen.run()
+
     def createCategoryScreen(self) : 
         (height, width) = self.window.getmaxyx()
         screen = ScreenCategory(self.config, self.window)
         screen.setup(height - (self.MENU_YPOS + 1), width, self.MENU_YPOS + 1, 0)
         screen.run()
+
+
 
 
 

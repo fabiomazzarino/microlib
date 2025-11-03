@@ -9,8 +9,8 @@ from curses import window
 
 class FormCategory : 
     FIELDS = [
-        ('Codigo', 4), 
-        ('Nome', 20)
+        ('Codigo:', 4), 
+        ('Nome:', 20)
     ]
 
     FORM_EDITTITLE = 'Editar Categoria'
@@ -63,36 +63,37 @@ class FormCategory :
             self.formbuttoncolorpair = curses.color_pair(self.FORM_BUTTONCOLORPAIR)
             self.formbuttonrevcolorpair = curses.color_pair(self.FORM_BUTTONREVCOLORPAIR)
 
-    def form(self) : 
 
+    def form(self) :
         self.formwin.border(
-            ord('|'), ord('|'), ord('-'), ord('-'), 
-            ord('+'), ord('+'), ord('+'), ord('+')  
+            ord('|'), ord('|'), ord('-'), ord('-'),
+            ord('+'), ord('+'), ord('+'), ord('+')
         )
         self.formwin.addstr(1, 1, f'{self.title:^{self.formwidth - 2}}', self.formcolorpair | curses.A_BOLD )
 
-        self.formwin.addstr(3, 2, f"{'Codigo: ':>{self.maxlabel}}", self.formcolorpair)
-        self.formwin.addstr(5, 2, f"{'Nome: ':>{self.maxlabel}}", self.formcolorpair)
-    
-        self.codewin = curses.newwin(1, 4, self.formtop + 3, self.formleft + 2 + self.maxlabel + 3)
+        self.formwin.addstr(3, 2, f"{'Codigo:':>{self.maxlabel}}", self.formcolorpair)
+        self.formwin.addstr(5, 2, f"{'Nome:':>{self.maxlabel}}", self.formcolorpair)
+
+        self.codewin = curses.newwin(1, 4 + 1, self.formtop + 3, self.formleft + 1 + self.maxlabel + 2)
         self.codewin.bkgd(' ', self.formtextcolorpair)
         self.codetxt = curses.textpad.Textbox(self.codewin)
 
-        self.namewin = curses.newwin(1, 20, self.formtop + 5, self.formleft + 2 + self.maxlabel + 3)
+        self.namewin = curses.newwin(1, 20 + 1, self.formtop + 5, self.formleft + 1 + self.maxlabel + 2)
         self.namewin.bkgd(' ', self.formtextcolorpair)
         self.nametxt = curses.textpad.Textbox(self.namewin)
 
-        if self.code: 
+        if self.code :
             self.codewin.addstr(0, 0, self.code)
             self.codewin.move(0, len(self.code))
 
-        if self.name : 
+        if self.name :
             self.namewin.addstr(0, 0, self.name)
             self.namewin.move(0, len(self.name))
 
         self.formwin.refresh()
         self.codewin.refresh()
         self.namewin.refresh()
+
 
     def buttons(self) : 
         okattr = self.formbuttoncolorpair
