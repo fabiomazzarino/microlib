@@ -9,8 +9,8 @@ from curses import window
 
 class FormStaff : 
     FIELDS = [
-        ('Telefone:', 16), 
-        ('Nome:', 40)
+        ('phone', 'Telefone:', 16), 
+        ('name', 'Nome:', 40)
     ]
 
     FORM_EDITTITLE = 'Editar Editor'
@@ -24,22 +24,23 @@ class FormStaff :
     FORM_BUTTONCOLORPAIR = 18
     FORM_BUTTONREVCOLORPAIR = 19
 
-    def __init__(self, parent: window, phone: str = '', name: str = '') : 
+    def __init__(self, parent: window, data: dict = None) : 
         self.parent = parent
-        self.phone = phone
-        self.name = name
+        self.data = data
 
-        if phone == '' and  name == '' : 
-            self.title = 'Novo Editor'
+        if self.data is None : 
+            self.title = self.FORM_NEWTITLE
         else : 
-            self.title = 'Editar Editor'
+            self.title = self.FORM_EDITTITLE
 
         self.button = ''
 
+        self.fields = []
+
         parentheight, parentwidth = self.parent.getmaxyx()
 
-        self.maxlabel = len(max(self.FIELDS, key=lambda field: len(field[0]))[0])
-        self.maxfield = max(self.FIELDS, key=lambda field: field[1])[1]
+        self.maxlabel = len(max(self.FIELDS, key=lambda field: len(field[1]))[1])
+        self.maxfield = max(self.FIELDS, key=lambda field: field[2])[2]
 
         self.formheight = 3 + len(self.FIELDS) * 2 + 2
         self.formwidth = 2 + self.maxlabel + 2 + self.maxfield + 2
@@ -71,28 +72,24 @@ class FormStaff :
         )
         self.formwin.addstr(1, 1, f'{self.title:^{self.formwidth - 2}}', self.formcolorpair | curses.A_BOLD )
 
-        self.formwin.addstr(3, 2, f"{'Telefone:':>{self.maxlabel}}", self.formcolorpair)
-        self.formwin.addstr(5, 2, f"{'Nome:':>{self.maxlabel}}", self.formcolorpair)
-        
-        self.phonewin = curses.newwin(1, 16 + 1, self.formtop + 3, self.formleft + 1 + self.maxlabel + 2)
-        self.phonewin.bkgd(' ', self.formtextcolorpair)
-        self.phonetxt = curses.textpad.Textbox(self.phonewin)
 
-        self.namewin = curses.newwin(1, 40 + 1, self.formtop + 5, self.formleft + 1 + self.maxlabel + 2)
-        self.namewin.bkgd(' ', self.formtextcolorpair)
-        self.nametxt = curses.textpad.Textbox(self.namewin)
+        for idx, field in enumerate(self.FIELDS) : 
+            name, label, size = field
+            ypos = 1 + (idx + 1) * 2
+            fieldwin = curses.newwin(1, size + 1, self.formtop + ypos, self.formleft + 1 + self.maxlabel + 2)
+            fieldwin.bkgd(' ', self.formtextcolorpair)
+            fieldtxt = curses.textpad.Textbox(fieldwin)
 
-        if self.phone : 
-            self.phonewin.addstr(0, 0, self.phone)
-            self.phonewin.move(0, len(self.phone))
+            if self.data is not None and name in self.data : 
+                fieldwin.addstr(0, 0, self.data[name])
+                fieldwin.move(0, len(self.data[name]))
 
-        if self.name : 
-            self.namewin.addstr(0, 0, self.name)
-            self.namewin.move(0, len(self.name))
+            fieldwin.refresh()
+
+            self.formwin.addstr(ypos, 2, f'{label:>{self.maxlabel}}', self.formcolorpair)
+            self.fields.append((name, fieldwin, fieldtxt))
 
         self.formwin.refresh()
-        self.phonewin.refresh()
-        self.namewin.refresh()
 
 
     def buttons(self) : 
@@ -116,18 +113,17 @@ class FormStaff :
         while (True) : 
             self.buttons()
 
-            self.phonewin.bkgd(' ', self.formtextselcolorpair)
-            self.phonewin.refresh()
-            phone = self.phonetxt.edit()
-            self.phonewin.bkgd(' ', self.formtextcolorpair)
-            self.phonewin.refresh()
-            self.namewin.bkgd(' ', self.formtextselcolorpair)
-            self.namewin.refresh()
-            name = self.nametxt.edit()
-            self.namewin.bkgd(' ', self.formtextcolorpair)
-            self.namewin.refresh()
-            self.button = 'OK'
+            data = dict()
+            for field in self.fields : 
+                name, fieldwin, fieldtxt = field
+                fieldwin.bkgd(' ', self.formtextselcolorpair)
+                fieldwin.refresh()
+                data[name] = fieldtxt.edit()
+                fieldwin.bkgd(' ', self.formtextcolorpair)
+                fieldwin.refresh()
 
+            self.button = 'OK'
+                
             while(True) : 
                 self.buttons()
                 key = self.formwin.getch()
@@ -148,8 +144,7 @@ class FormStaff :
                 break
 
         if self.button == 'OK' : 
-            self.phone = re.sub(r'\D', '', phone)
-            self.name = name
+            self.data = data
             return True
 
         return False

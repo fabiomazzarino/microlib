@@ -164,7 +164,7 @@ class ScreenStaff :
     def new(self) : 
         form = FormStaff(self.listwin)
         if form.run() : 
-            self.db.create(form.phone, form.name)
+            self.db.create(form.data['phone'], form.data['name'])
             self.db.commit()
             self.staffs = self.db.list()
             self.nstaffs = len(self.staffs)
@@ -173,9 +173,13 @@ class ScreenStaff :
 
     def edit(self) : 
         id, phone, name, joined = self.staffs[self.idxlist]
-        form = FormStaff(self.listwin, self._formatphone(phone), name)
+        data = {
+            'phone': self._formatphone(phone), 
+            'name': name
+        }
+        form = FormStaff(self.listwin, data)
         if form.run() : 
-            self.db.update(id, form.phone, form.name)
+            self.db.update(id, form.data['phone'], form.data['name'])
             self.db.commit()
             self.staffs = self.db.list()
             self.nstaffs = len(self.staffs)
