@@ -9,8 +9,8 @@ from curses import window
 
 class FormCategory : 
     FIELDS = [
-        ('Codigo:', 4), 
-        ('Nome:', 20)
+        ('code', 'Codigo:', 4), 
+        ('name', 'Nome:', 20)
     ]
 
     FORM_EDITTITLE = 'Editar Categoria'
@@ -24,22 +24,23 @@ class FormCategory :
     FORM_BUTTONCOLORPAIR = 18
     FORM_BUTTONREVCOLORPAIR = 19
 
-    def __init__(self, parent: window, code: str = '', name: str = '') : 
+    def __init__(self, parent: window, data : dict = None) : 
         self.parent = parent
-        self.code = code 
-        self.name = name 
+        self.data = data
 
-        if code == '' and name == '' : 
+        if self.data is None : 
             self.title = self.FORM_NEWTITLE
         else : 
             self.title = self.FORM_EDITTITLE
 
         self.button = ''
 
+        self.fields = []
+
         parentheight, parentwidth = self.parent.getmaxyx()
 
-        self.maxlabel = len(max(self.FIELDS, key=lambda field: len(field[0]))[0])
-        self.maxfield = max(self.FIELDS, key=lambda field: field[1])[1]
+        self.maxlabel = len(max(self.FIELDS, key=lambda field: len(field[1]))[1])
+        self.maxfield = max(self.FIELDS, key=lambda field: field[2])[2]
 
         self.formheight = 3 + len(self.FIELDS) * 2 + 2
         self.formwidth = 2 + self.maxlabel + 3 + self.maxfield + 2
@@ -71,28 +72,24 @@ class FormCategory :
         )
         self.formwin.addstr(1, 1, f'{self.title:^{self.formwidth - 2}}', self.formcolorpair | curses.A_BOLD )
 
-        self.formwin.addstr(3, 2, f"{'Codigo:':>{self.maxlabel}}", self.formcolorpair)
-        self.formwin.addstr(5, 2, f"{'Nome:':>{self.maxlabel}}", self.formcolorpair)
 
-        self.codewin = curses.newwin(1, 4 + 1, self.formtop + 3, self.formleft + 1 + self.maxlabel + 2)
-        self.codewin.bkgd(' ', self.formtextcolorpair)
-        self.codetxt = curses.textpad.Textbox(self.codewin)
+        for idx, field in enumerate(self.FIELDS) :
+            name, label, size = field
+            ypos = 1 + (idx + 1) * 2
+            fieldwin = curses.newwin(1, size + 1, self.formtop + ypos, self.formleft + 1 + self.maxlabel + 2)
+            fieldwin.bkgd(' ', self.formtextcolorpair)
+            fieldtxt = curses.textpad.Textbox(fieldwin)
 
-        self.namewin = curses.newwin(1, 20 + 1, self.formtop + 5, self.formleft + 1 + self.maxlabel + 2)
-        self.namewin.bkgd(' ', self.formtextcolorpair)
-        self.nametxt = curses.textpad.Textbox(self.namewin)
+            if self.data is not None and name in self.data :
+                fieldwin.addstr(0, 0, self.data[name])
+                fieldwin.move(0, len(self.data[name]))
 
-        if self.code :
-            self.codewin.addstr(0, 0, self.code)
-            self.codewin.move(0, len(self.code))
+            fieldwin.refresh()
 
-        if self.name :
-            self.namewin.addstr(0, 0, self.name)
-            self.namewin.move(0, len(self.name))
+            self.formwin.addstr(ypos, 2, f'{label:>{self.maxlabel}}', self.formcolorpair)
+            self.fields.append((name, fieldwin, fieldtxt))
 
         self.formwin.refresh()
-        self.codewin.refresh()
-        self.namewin.refresh()
 
 
     def buttons(self) : 
@@ -116,45 +113,43 @@ class FormCategory :
         while (True) : 
             self.buttons()
 
-            self.codewin.bkgd(' ', self.formtextselcolorpair)
-            self.codewin.refresh()
-            code = self.codetxt.edit()
-            self.codewin.bkgd(' ', self.formtextcolorpair)
-            self.codewin.refresh()
-            self.namewin.bkgd(' ', self.formtextselcolorpair)
-            self.namewin.refresh()
-            name = self.nametxt.edit()
-            self.namewin.bkgd(' ', self.formtextcolorpair)
-            self.namewin.refresh()
+            data = dict()
+            for field in self.fields :
+                name, fieldwin, fieldtxt = field
+                fieldwin.bkgd(' ', self.formtextselcolorpair)
+                fieldwin.refresh()
+                data[name] = fieldtxt.edit()
+                fieldwin.bkgd(' ', self.formtextcolorpair)
+                fieldwin.refresh()
+
             self.button = 'OK'
 
-            while(True) : 
+            while(True) :
                 self.buttons()
                 key = self.formwin.getch()
-                if key == curses.KEY_RIGHT or key == curses.KEY_LEFT : 
-                    if self.button == 'OK' : 
-                        self.button = 'CANCEL' 
-                    else : 
+                if key == curses.KEY_RIGHT or key == curses.KEY_LEFT :
+                    if self.button == 'OK' :
+                        self.button = 'CANCEL'
+                    else :
                        self.button = 'OK'
 
-                elif key == curses.KEY_DOWN or key == curses.KEY_UP : 
+                elif key == curses.KEY_DOWN or key == curses.KEY_UP :
                     self.button = ''
                     break
 
                 elif key == curses.KEY_ENTER or key in [10, 13] :
                     break
 
-            if self.button == 'OK' or self.button == 'CANCEL' : 
+            if self.button == 'OK' or self.button == 'CANCEL' :
                 break
 
-        if self.button == 'OK' : 
-            self.code = re.sub(r'\D', '', code)
-            self.name = name
+        if self.button == 'OK' :
+            self.data = data
             return True
 
         return False
-      
-                    
+
+
 if __name__ == '__main__' : 
     pass
 

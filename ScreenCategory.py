@@ -156,7 +156,7 @@ class ScreenCategory :
     def new(self) : 
         form = FormCategory(self.listwin)
         if form.run() : 
-            self.db.create(form.code, form.name)
+            self.db.create(form.data['code'], form.data['name'])
             self.db.commit()
             self.categories = self.db.list()
             self.ncategories = len(self.categories)
@@ -165,9 +165,13 @@ class ScreenCategory :
 
     def edit(self) : 
         id, code, name = self.categories[self.idxlist]
-        form = FormCategory(self.listwin, code, name)
+        data = {
+            'code': code, 
+            'name': name
+        }
+        form = FormCategory(self.listwin, data)
         if form.run() : 
-            self.db.update(id, form.code, form.name)
+            self.db.update(id, form.data['code'], form.data['name'])
             self.db.commit()
             self.categories = self.db.list()
             self.ncategories = len(self.categories)
