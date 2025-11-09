@@ -164,7 +164,7 @@ class ScreenReader :
     def new(self) : 
         form = FormReader(self.listwin)
         if form.run() : 
-            self.db.create(form.phone)
+            self.db.create(form.data['phone'])
             self.db.commit()
             self.readers = self.db.list()
             self.nreaders = len(self.readers)
@@ -173,9 +173,12 @@ class ScreenReader :
 
     def edit(self) : 
         id, phone, joined = self.readers[self.idxlist]
+        data = {
+            'phone': self._formatphone(phone)
+        }
         form = FormReader(self.listwin, self._formatphone(phone))
         if form.run() : 
-            self.db.update(id, form.phone)
+            self.db.update(id, form.data['phone'])
             self.db.commit()
             self.readers = self.db.list()
             self.nreaders = len(self.readers)
