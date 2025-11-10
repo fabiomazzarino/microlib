@@ -8,6 +8,7 @@ from curses import window
 
 from DBReader import DBReader
 from FormReader import FormReader
+from MessageBox import MessageBox
 
 class ScreenReader : 
     MENUITEM_NEW = 'NOVO'
@@ -186,11 +187,15 @@ class ScreenReader :
 
     def delete(self) : 
         id, phone, joined = self.readers[self.idxlist]
-        self.db.delete(id)
-        self.db.commit()
-        self.readers = self.db.list()
-        self.nreaders = len(self.readers)
-        self.idxlist = 0
+        message = f'Apagar leitor?\n. {phone}\n. {joined}'
+        msgbox = MessageBox(self.listwin, 'Apagar Leitor', message, [MessageBox.BUTTON_OK, MessageBox.BUTTON_CANCEL])
+        ans = msgbox.run()
+        if ans == MessageBox.BUTTON_OK : 
+            self.db.delete(id)
+            self.db.commit()
+            self.readers = self.db.list()
+            self.nreaders = len(self.readers)
+            self.idxlist = 0
                     
 
     def back(self) : 

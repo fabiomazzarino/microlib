@@ -8,6 +8,7 @@ from curses import window
 
 from DBStaff import DBStaff
 from FormStaff import FormStaff
+from MessageBox import MessageBox
 
 class ScreenStaff : 
     MENUITEM_NEW = 'NOVO'
@@ -187,11 +188,15 @@ class ScreenStaff :
 
     def delete(self) : 
         id, phone, name, joined = self.staffs[self.idxlist]
-        self.db.delete(id)
-        self.db.commit()
-        self.staffs = self.db.list()
-        self.nstaffs = len(self.staffs)
-        self.idxlist = 0
+        message = f'Apagar editor?\n. {phone}\n. {name}'
+        msgbox = MessageBox(self.listwin, 'Apagar Editor', message, [MessageBox.BUTTON_OK, MessageBox.BUTTON_CANCEL])
+        ans = msgbox.run()
+        if ans == MessageBox.BUTTON_OK : 
+            self.db.delete(id)
+            self.db.commit()
+            self.staffs = self.db.list()
+            self.nstaffs = len(self.staffs)
+            self.idxlist = 0
                     
 
     def back(self) : 

@@ -8,6 +8,7 @@ from curses import window
 
 from DBCategory import DBCategory
 from FormCategory import FormCategory
+from MessageBox import MessageBox
 
 class ScreenCategory : 
     MENUITEM_NEW = 'NOVO'
@@ -179,11 +180,15 @@ class ScreenCategory :
 
     def delete(self) : 
         id, code, name = self.categories[self.idxlist]
-        self.db.delete(id)
-        self.db.commit()
-        self.categories = self.db.list()
-        self.ncategories = len(self.categories)
-        self.idxlist = 0
+        message = f'Apagar categoria?\n. {code} - {name}'
+        msgbox = MessageBox(self.listwin, 'Apagar Categoria', message, [MessageBox.BUTTON_OK, MessageBox.BUTTON_CANCEL])
+        ans = msgbox.run()
+        if ans == MessageBox.BUTTON_OK : 
+            self.db.delete(id)
+            self.db.commit()
+            self.categories = self.db.list()
+            self.ncategories = len(self.categories)
+            self.idxlist = 0
                     
 
     def back(self) : 
